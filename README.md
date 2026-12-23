@@ -31,13 +31,13 @@ Le fichier utilisé dans le projet est `dataset_small.csv`.
 
 Après le nettoyage, le jeu de données contient :
 
-  Élément                         Valeur
-  ------------------------- ------------
-  Observations                    57 405
-  Variables explicatives              98
-  Variable cible              `phishing`
-  Sites de phishing (`1`)         30 497
-  Sites légitimes (`0`)           26 908
+| Élément | Valeur |
+|---|---:|
+| Observations | 57 405 |
+| Variables explicatives | 98 |
+| Variable cible | `phishing` |
+| Sites de phishing (`1`) | 30 497 |
+| Sites légitimes (`0`) | 26 908 |
 
 Le jeu de données initial contenait 58 645 observations et 112 colonnes.
 Le prétraitement a notamment consisté à supprimer 1 240 doublons et 13
@@ -52,10 +52,20 @@ Les variables explicatives décrivent notamment la structure des URL et
 des domaines, ainsi que certaines caractéristiques techniques et
 informations de réputation.
 
-> **Données :** vérifiez les conditions de licence et de redistribution
-> du jeu de données avant de publier `dataset_small.csv` sur GitHub. Si
-> sa redistribution n'est pas autorisée, ne publiez pas le fichier et
-> indiquez dans cette section comment l'obtenir.
+### Source et licence
+
+Le fichier `dataset_small.csv` provient du *Phishing Websites Dataset* de
+Grega Vrbančič, publié sur
+[Mendeley Data](https://data.mendeley.com/datasets/72ptz43s9v/1) sous
+licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Il est
+redistribué ici sans modification ; le nettoyage décrit ci-dessus est
+effectué dans le notebook.
+
+Référence :
+
+> G. Vrbančič, I. Jr. Fister, V. Podgorelec. *Datasets for Phishing
+> Websites Detection*. Data in Brief, Vol. 33, 2020.
+> DOI : [10.1016/j.dib.2020.106438](https://doi.org/10.1016/j.dib.2020.106438)
 
 ## Méthodologie
 
@@ -74,11 +84,15 @@ Les principales étapes sont :
 
 Le modèle calcule d'abord une combinaison linéaire :
 
-\[ z = Xw + b \]
+```math
+z = Xw + b
+```
 
 Puis applique la fonction sigmoïde :
 
-\[ `\sigma`{=tex}(z) = `\frac{1}{1 + e^{-z}}`{=tex} \]
+```math
+\sigma(z) = \frac{1}{1 + e^{-z}}
+```
 
 La sortie représente la probabilité qu'un site appartienne à la classe
 phishing. Un seuil de 0,5 est utilisé pour obtenir la classe prédite.
@@ -97,11 +111,11 @@ L'entraînement repose sur :
 PCA a été testé afin de réduire le nombre de variables tout en
 conservant une part importante de la variance :
 
-  Variance conservée     Nombre de composantes
-  -------------------- -----------------------
-  90 %                                      33
-  95 %                                      40
-  98 %                                      46
+| Variance conservée | Nombre de composantes |
+|---:|---:|
+| 90 % | 33 |
+| 95 % | 40 |
+| 98 % | 46 |
 
 Les performances obtenues avec PCA ont été comparées à celles du modèle
 sans PCA.
@@ -122,20 +136,20 @@ La meilleure configuration obtenue parmi les expériences réalisées est :
 
 Performances sur l'ensemble de test :
 
-  Métrique      Résultat
-  ----------- ----------
-  Accuracy       89,91 %
-  Precision      89,67 %
-  Recall         91,56 %
-  F1-score       90,61 %
-  MCC             0,7974
+| Métrique | Résultat |
+|---|---:|
+| Accuracy | 89,91 % |
+| Precision | 89,67 % |
+| Recall | 91,56 % |
+| F1-score | 90,61 % |
+| MCC | 0,7974 |
 
 Matrice de confusion :
 
-                    Prédit légitime   Prédit phishing
-  --------------- ----------------- -----------------
-  Réel légitime               4 739               643
-  Réel phishing                 515             5 584
+| | Prédit légitime | Prédit phishing |
+|---|---:|---:|
+| **Réel légitime** | 4 739 | 643 |
+| **Réel phishing** | 515 | 5 584 |
 
 Ces résultats correspondent aux expériences réalisées dans le cadre du
 projet. Les comparaisons d'hyperparamètres ont utilisé le même ensemble
@@ -148,16 +162,17 @@ de la généralisation.
 -   Python
 -   NumPy
 -   Pandas
--   Scikit-learn (prétraitement, séparation des données et PCA)
--   Matplotlib (visualisation)
+-   Scikit-learn (prétraitement, séparation des données, PCA et métriques)
+-   Matplotlib et Seaborn (visualisation)
+-   Jupyter Notebook / Google Colab
 
 ## Installation
 
 1.  Cloner le dépôt :
 
 ``` bash
-git clone https://github.com/USERNAME/REPOSITORY.git
-cd REPOSITORY
+git clone https://github.com/imaneahachi/Phishing_Detection.git
+cd Phishing_Detection
 ```
 
 2.  Créer un environnement virtuel :
@@ -171,7 +186,7 @@ python -m venv venv
 Sous Windows :
 
 ``` bash
-venv\\Scripts\\activate
+venv\Scripts\activate
 ```
 
 Sous Linux ou macOS :
@@ -183,44 +198,49 @@ source venv/bin/activate
 4.  Installer les dépendances :
 
 ``` bash
-pip install numpy pandas scikit-learn matplotlib
+pip install numpy pandas scikit-learn matplotlib seaborn notebook
 ```
 
 ## Exécution
 
-Ouvrez le projet dans votre éditeur Python, vérifiez le chemin du
-fichier `dataset_small.csv`, puis exécutez le script principal du
-projet.
+Tout le projet se trouve dans le notebook `notebooks/ml.ipynb`.
+
+### En local
 
 ``` bash
-python NOM_DU_SCRIPT.py
+jupyter notebook notebooks/ml.ipynb
 ```
 
-Remplacez `NOM_DU_SCRIPT.py` par le nom réel de votre fichier Python
-principal.
+Le notebook a été réalisé sur Google Colab. Pour l'exécuter en local :
+
+1.  N'exécutez pas la cellule qui monte Google Drive (`drive.mount`).
+2.  Remplacez le chemin du jeu de données par :
+
+``` python
+df = pd.read_csv("../dataset/dataset_small.csv")
+```
+
+### Sur Google Colab
+
+Copiez le dossier du projet dans votre Google Drive sous le nom
+`Phishing_Detection`, à la racine de « Mon Drive », puis ouvrez le
+notebook dans Colab. Le chemin du jeu de données est déjà configuré.
 
 ## Organisation du dépôt
 
-L'organisation exacte dépend des fichiers que vous choisissez de
-publier. Une structure possible est :
-
 ``` text
-phishing-detection/
+Phishing_Detection/
 ├── dataset/
-│   └── dataset_small.csv
+│   ├── dataset_small.csv
+│   └── lien_data.txt
 ├── notebooks/
-│   └── experiments.ipynb
-├── src/
-│   └── logistic_regression.py
-├── results/
-│   └── figures/
-├── requirements.txt
-└── README.md
+│   └── ml.ipynb
+├── .gitignore
+├── Détection du phishing par régression logistique from scratch.pptx
+├── README.md
+├── Script.docx
+└── Script.pdf
 ```
-
-Adaptez cette arborescence aux fichiers réellement présents dans votre
-dépôt. Ne créez pas de dossiers ou de fichiers vides uniquement pour
-correspondre à cet exemple.
 
 ## Limites et perspectives
 
@@ -238,8 +258,8 @@ correspondre à cet exemple.
 
 **Encadrant :** Moncef El Filali
 
-**Établissement :** Université Mohammed Premier --- Faculté des Sciences
+**Établissement :** Université Mohammed Premier — Faculté des Sciences
 Appliquées de Nador\
 **Formation :** Master Sciences des Données et Systèmes Intelligents\
 **Module :** Machine Learning\
-**Année universitaire :** 2026--2027
+**Année universitaire :** 2026–2027
